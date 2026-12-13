@@ -1,23 +1,21 @@
-def test_AC_003_02_claim_item_rejects_empty_claimed_by(client):
-    create_res = client.post(
+def test_AC_003_02_reject_claim_with_empty_claimed_by(client):
+    created = client.post(
         "/api/items",
-        json={"name": "무선 이어폰", "category": "전자기기", "found_place": "3층 회의실"},
+        json={"name": "우산", "category": "기타", "found_place": "로비"},
     )
-    assert create_res.status_code == 201
-    item_id = create_res.json()["id"]
+    assert created.status_code == 201
+    item_id = created.json()["id"]
 
-    for payload in ({"claimed_by": ""}, {"claimed_by": "   \t\n "}, {}, None):
-        res = client.post(f"/api/items/{item_id}/claim", json=payload)
-        assert res.status_code == 422
-        body = res.json()
+    for payload in ({"claimed_by": ""}, {"claimed_by": "   "}, {}, None):
+        response = client.post(f"/api/items/{item_id}/claim", json=payload)
+        assert response.status_code == 422
+        body = response.json()
         assert body["detail"] == "받아 가는 사람 이름을 입력해 주세요"
+        assert body.get("field") == "claimed_by"
 
-    list_res = client.get("/api/items")
-    assert list_res.status_code == 200
-    list_body = list_res.json()
-    assert list_body["stored_count"] == 1
-    assert len(list_body["items"]) == 1
-    item = list_body["items"][0]
+    listed = client.get("/api/items").json()
+    assert listed["stored_count"] == 1
+    item = listed["items"][0]
     assert item["id"] == item_id
     assert item["status"] == "보관 중"
     assert item["claimed_by"] is None

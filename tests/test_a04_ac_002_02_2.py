@@ -1,35 +1,40 @@
+import re
 from datetime import date, timedelta
 from pathlib import Path
 
 
-def test_AC_002_02_list_screen_displays_retention_due_on(client):
-    front_dir = Path(__file__).resolve().parent.parent / "frontend" / "src"
-    list_screen = (front_dir / "screens" / "LostItemListScreen.jsx").read_text(encoding="utf-8")
-    register_screen = (front_dir / "screens" / "LostItemRegisterScreen.jsx").read_text(encoding="utf-8")
-    api_js = (front_dir / "api.js").read_text(encoding="utf-8")
+def test_AC_002_02_list_screen_displays_retention_due_date(client):
+    front_src = Path(__file__).resolve().parent.parent / "frontend" / "src"
+    app_src = (front_src / "App.jsx").read_text(encoding="utf-8")
+    api_src = (front_src / "api.js").read_text(encoding="utf-8")
+    register_src = (front_src / "screens" / "LostItemRegisterScreen.jsx").read_text(encoding="utf-8")
+    list_src = (front_src / "screens" / "LostItemListScreen.jsx").read_text(encoding="utf-8")
 
-    # 목록 화면이 서버 목록 API(listItems)로부터 받은 등록일과 보관 기한을 표시한다.
-    assert "listItems(" in list_screen
-    assert "<dt>등록일</dt>" in list_screen
-    assert "<dd>{item.registered_on}</dd>" in list_screen
-    assert "<dt>보관 기한</dt>" in list_screen
-    assert "<dd>{item.retention_due_on}</dd>" in list_screen
+    # 등록 후 목록 화면으로 전환되어 GET /api/items 결과를 렌더링하는 흐름 확인
+    assert "createItem(" in register_src
+    assert "onDone();" in register_src
+    assert "onDone={() => setScreen('list')}" in app_src
+    assert "postJson('/api/items'" in api_src
+    assert "request(`/api/items" in api_src
+    assert "listItems(" in list_src
 
-    # 등록 화면은 보관 기한을 직접 보내지 않고 서버가 계산한 값을 목록 조회로 보여 준다.
-    assert "retention_due_on" not in register_screen
-    assert "registered_on" not in register_screen
-    assert "postJson('/api/items', values)" in api_js
-    assert "`/api/items" in api_js
+    # 목록 화면이 등록일과 보관 기한(retention_due_on)을 표시하는지 확인
+    assert re.search(r"<dt>등록일</dt>\s*<dd>\{item\.registered_on\}</dd>", list_src)
+    assert re.search(r"<dt>보관 기한</dt>\s*<dd>\{item\.retention_due_on\}</dd>", list_src)
 
-    # 물건 등록 후 목록 화면이 조회하는 API 응답에서 보관 기한이 등록일 + 30일인지 검증한다.
+    # 실제 API를 통해 등록된 물건이 목록 조회 시 등록일 + 30일의 보관 기한을 가지는지 확인
     created = client.post(
         "/api/items",
         json={"name": "검정 우산", "category": "기타", "found_place": "1층 로비"},
     )
     assert created.status_code == 201
 
-    items = client.get("/api/items").json()["items"]
+    listed = client.get("/api/items")
+    assert listed.status_code == 200
+    items = listed.json()["items"]
     assert len(items) == 1
+
     item = items[0]
     registered_on = date.fromisoformat(item["registered_on"])
-    assert item["retention_due_on"] == (registered_on + timedelta(days=30)).isoformat()
+    expected_due_on = (registered_on + timedelta(days=30)).isoformat()
+    assert item["retention_due_on"] == expected_due_on

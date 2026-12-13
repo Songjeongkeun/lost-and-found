@@ -1,7 +1,7 @@
-def test_AC_002_03_create_item_rejects_empty_name_or_found_place(client):
+def test_AC_002_03_reject_create_with_empty_name_or_found_place(client):
     empty_name_payloads = [
         {"name": "", "category": "기타", "found_place": "로비"},
-        {"name": "   ", "category": "전자기기", "found_place": "3층 회의실"},
+        {"name": "   \t\n ", "category": "기타", "found_place": "로비"},
         {"category": "기타", "found_place": "로비"},
     ]
     for payload in empty_name_payloads:
@@ -12,9 +12,9 @@ def test_AC_002_03_create_item_rejects_empty_name_or_found_place(client):
         assert body["field"] == "name"
 
     empty_place_payloads = [
-        {"name": "검정 우산", "category": "기타", "found_place": ""},
-        {"name": "검정 우산", "category": "옷·가방", "found_place": "   "},
-        {"name": "검정 우산", "category": "기타"},
+        {"name": "우산", "category": "기타", "found_place": ""},
+        {"name": "우산", "category": "기타", "found_place": "   \t\n "},
+        {"name": "우산", "category": "기타"},
     ]
     for payload in empty_place_payloads:
         res = client.post("/api/items", json=payload)

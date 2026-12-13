@@ -1,7 +1,7 @@
-def test_AC_004_01_revert_item_resets_status_and_clears_claim_fields(client):
+def test_AC_004_01_revert_claimed_item_restores_stored_and_clears_fields(client):
     create_res = client.post(
         "/api/items",
-        json={"name": "무선 이어폰", "category": "전자기기", "found_place": "3층 회의실"},
+        json={"name": "검정 우산", "category": "기타", "found_place": "3층 로비"},
     )
     assert create_res.status_code == 201
     item_id = create_res.json()["id"]
@@ -16,9 +16,13 @@ def test_AC_004_01_revert_item_resets_status_and_clears_claim_fields(client):
     assert claimed["claimed_by"] == "홍길동"
     assert claimed["claimed_on"] is not None
 
+    before_list = client.get("/api/items").json()
+    assert before_list["stored_count"] == 0
+
     revert_res = client.post(f"/api/items/{item_id}/revert")
     assert revert_res.status_code == 200
     reverted = revert_res.json()
+    assert reverted["id"] == item_id
     assert reverted["status"] == "보관 중"
     assert reverted["claimed_by"] is None
     assert reverted["claimed_on"] is None

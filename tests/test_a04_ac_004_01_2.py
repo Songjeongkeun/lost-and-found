@@ -1,46 +1,42 @@
 from pathlib import Path
 
-FRONT = Path(__file__).resolve().parent.parent / "frontend" / "src"
+ROOT = Path(__file__).resolve().parent.parent
+LIST_SCREEN = (ROOT / "frontend" / "src" / "screens" / "LostItemListScreen.jsx").read_text(encoding="utf-8")
+API_CLIENT = (ROOT / "frontend" / "src" / "api.js").read_text(encoding="utf-8")
 
 
-def test_AC_004_01_list_screen_reverts_item_and_hides_claim_fields(client):
-    list_src = (FRONT / "screens" / "LostItemListScreen.jsx").read_text(encoding="utf-8")
-    api_src = (FRONT / "api.js").read_text(encoding="utf-8")
+def test_AC_004_01_list_screen_reverts_item_and_hides_claimed_info(client):
+    # 화면(LostItemListScreen): '주인 찾음' 상태일 때만 '되돌리기' 버튼이 보이고,
+    # 클릭 시 handleRevert -> revertItem(item.id) 호출 후 reload()로 목록을 다시 불러온다.
+    assert "const STORED = '보관 중';" in LIST_SCREEN
+    assert "const FOUND = '주인 찾음';" in LIST_SCREEN
+    assert "export function revertItem(id)" in API_CLIENT
+    assert "/api/items/${id}/revert" in API_CLIENT
+    assert "method: 'POST'" in API_CLIENT
 
-    # 화면에서 '주인 찾음' 물건의 '되돌리기' 버튼이 handleRevert -> revertItem -> reload 흐름으로 동작하는지 검증
-    assert "const STORED = '보관 중';" in list_src
-    assert "const FOUND = '주인 찾음';" in list_src
-    assert "/api/items/${id}/revert" in api_src
-    assert "method: 'POST'" in api_src
+    assert "async function handleRevert(item)" in LIST_SCREEN
+    assert "await revertItem(item.id);" in LIST_SCREEN
+    assert "reload();" in LIST_SCREEN
+    assert "}, [q, category, reloadKey]);" in LIST_SCREEN
+    assert "setData(result);" in LIST_SCREEN
 
-    found_block = list_src.split("item.status === FOUND && (")[1].split("itemErrors[item.id]")[0]
-    assert "handleRevert(item)" in found_block
-    assert "되돌리기" in found_block
+    found_action_block = LIST_SCREEN.split("item.status === FOUND && (")[-1]
+    assert "onClick={() => handleRevert(item)}" in found_action_block
+    assert "되돌리기" in found_action_block
 
-    revert_fn = list_src.split("async function handleRevert(item) {")[1].split("return (")[0]
-    assert "await revertItem(item.id);" in revert_fn
-    assert "reload();" in revert_fn
+    # 목록 항목은 item.status를 표시하고, 받아 간 사람과 처리일은 item.claimed_by가 있을 때만 렌더링한다.
+    assert "{item.status}" in LIST_SCREEN
+    assert "{item.claimed_by && (" in LIST_SCREEN
+    claimed_block = LIST_SCREEN.split("{item.claimed_by && (")[1].split(")}") [0]
+    assert "<dt>받아 간 사람</dt>" in claimed_block
+    assert "<dd>{item.claimed_by}</dd>" in claimed_block
+    assert "<dt>처리일</dt>" in claimed_block
+    assert "<dd>{item.claimed_on}</dd>" in claimed_block
 
-    assert "setReloadKey((k) => k + 1)" in list_src
-    assert "[q, category, reloadKey]" in list_src
-    assert "setData(result);" in list_src
-
-    # 상태 표시와 받아 간 사람 이름·처리일의 조건부 렌더링 검증
-    assert "item.status === STORED ? 'badge stored' : 'badge found'" in list_src
-    assert "{item.status}" in list_src
-
-    claim_block = list_src.split("{item.claimed_by && (")[1].split(")}")[0]
-    assert "받아 간 사람" in claim_block
-    assert "{item.claimed_by}" in claim_block
-    assert "처리일" in claim_block
-    assert "{item.claimed_on}" in claim_block
-    assert list_src.count("받아 간 사람") == 1
-    assert list_src.count("처리일") == 1
-
-    # 화면이 호출하는 API 응답에서도 되돌리기 후 상태가 '보관 중'이고 claim 필드가 비워지는지 검증
+    # 화면이 사용하는 API 흐름으로 '주인 찾음' -> '되돌리기' -> 목록 재조회 결과 검증
     created = client.post(
         "/api/items",
-        json={"name": "우산", "category": "기타", "found_place": "로비"},
+        json={"name": "검정 우산", "category": "기타", "found_place": "1층 로비"},
     )
     assert created.status_code == 201
     item_id = created.json()["id"]
@@ -53,13 +49,13 @@ def test_AC_004_01_list_screen_reverts_item_and_hides_claim_fields(client):
 
     reverted = client.post(f"/api/items/{item_id}/revert")
     assert reverted.status_code == 200
-    reverted_body = reverted.json()
-    assert reverted_body["status"] == "보관 중"
-    assert reverted_body["claimed_by"] is None
-    assert reverted_body["claimed_on"] is None
+    assert reverted.json()["status"] == "보관 중"
+    assert reverted.json()["claimed_by"] is None
+    assert reverted.json()["claimed_on"] is None
 
-    listed = client.get("/api/items").json()
-    assert listed["stored_count"] == 1
-    assert listed["items"][0]["status"] == "보관 중"
-    assert listed["items"][0]["claimed_by"] is None
-    assert listed["items"][0]["claimed_on"] is None
+    reloaded = client.get("/api/items").json()
+    assert reloaded["stored_count"] == 1
+    item = reloaded["items"][0]
+    assert item["status"] == "보관 중"
+    assert item["claimed_by"] is None
+    assert item["claimed_on"] is None

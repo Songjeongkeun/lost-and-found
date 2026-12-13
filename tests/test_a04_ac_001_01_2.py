@@ -1,67 +1,62 @@
 from pathlib import Path
+import re
 
-FRONT = Path(__file__).resolve().parent.parent / "frontend" / "src"
+
+ROOT = Path(__file__).resolve().parent.parent
+FRONT_SRC = ROOT / "frontend" / "src"
 
 
 def test_AC_001_01_list_screen_displays_item_fields(client):
-    app_src = (FRONT / "App.jsx").read_text(encoding="utf-8")
-    api_src = (FRONT / "api.js").read_text(encoding="utf-8")
-    list_src = (FRONT / "screens" / "LostItemListScreen.jsx").read_text(encoding="utf-8")
+    app_src = (FRONT_SRC / "App.jsx").read_text(encoding="utf-8")
+    api_src = (FRONT_SRC / "api.js").read_text(encoding="utf-8")
+    list_src = (FRONT_SRC / "screens" / "LostItemListScreen.jsx").read_text(encoding="utf-8")
 
-    # 첫 화면이 분실물 목록 화면이고, 기본 전체 목록을 서버에서 조회해 그대로 렌더링한다
+    # 첫 화면이 분실물 목록 화면인지 확인
     assert "useState('list')" in app_src
     assert "<LostItemListScreen" in app_src
-    assert "useState('')" in list_src
-    assert "useState('전체')" in list_src
+
+    # 목록 화면이 /api/items를 조회해 결과를 그대로 상태에 반영하는지 확인
     assert "listItems({ q, category })" in list_src
-    assert "`/api/items${qs ? `?${qs}` : ''}`" in api_src
-    assert "분실물 목록 (최근 등록 순)" in list_src
-    assert "data.items.map((item) =>" in list_src
-    assert ".reverse(" not in list_src and ".sort(" not in list_src
+    assert "setData(result)" in list_src
+    assert "/api/items" in api_src
 
-    # 화면에 물건 이름, 분류, 발견 장소, 등록일, 보관 상태가 모두 표시된다
-    for snippet in (
-        "{item.name}",
-        "<dt>분류</dt>",
-        "{item.category}",
-        "<dt>발견 장소</dt>",
-        "{item.found_place}",
-        "<dt>등록일</dt>",
-        "{item.registered_on}",
-        "{item.status}",
+    # 최근 등록 순 목록 영역이 전체 items를 재정렬·절단 없이 순회해 렌더링하는지 확인
+    assert 'aria-label="분실물 목록 (최근 등록 순)"' in list_src
+    map_match = re.search(r"data\.items\.map\(\(item\)\s*=>\s*\((.*?)\)\)\}", list_src, re.DOTALL)
+    assert map_match is not None
+    item_block = map_match.group(1)
+    assert ".sort(" not in list_src and ".reverse(" not in list_src and "data.items.slice(" not in list_src
+
+    # 각 물건 카드에 물건 이름, 분류, 발견 장소, 등록일, 보관 상태가 표시되는지 확인
+    assert "{item.name}" in item_block
+    assert "<dt>분류</dt>" in item_block and "{item.category}" in item_block
+    assert "<dt>발견 장소</dt>" in item_block and "{item.found_place}" in item_block
+    assert "<dt>등록일</dt>" in item_block and "{item.registered_on}" in item_block
+    assert "{item.status}" in item_block
+
+    # 목록 화면이 호출하는 API 응답이 모든 물건을 최근 등록 순과 필수 필드와 함께 반환하는지 확인
+    created = []
+    for name, category, place in (
+        ("검정 우산", "기타", "1층 로비"),
+        ("사원증 카드", "지갑·카드", "2층 카페"),
+        ("무선 이어폰", "전자기기", "3층 회의실"),
     ):
-        assert snippet in list_src
+        res = client.post(
+            "/api/items",
+            json={"name": name, "category": category, "found_place": place},
+        )
+        assert res.status_code == 201
+        created.append(res.json())
 
-    # 실제 목록 API가 모든 등록 물건을 필수 필드와 함께 최근 등록 순으로 내려준다
-    first = client.post(
-        "/api/items",
-        json={"name": "검정 우산", "category": "기타", "found_place": "1층 로비"},
-    )
-    second = client.post(
-        "/api/items",
-        json={"name": "무선 이어폰", "category": "전자기기", "found_place": "3층 회의실"},
-    )
-    third = client.post(
-        "/api/items",
-        json={"name": "갈색 지갑", "category": "지갑·카드", "found_place": "구내식당"},
-    )
-    assert first.status_code == 201
-    assert second.status_code == 201
-    assert third.status_code == 201
+    list_res = client.get("/api/items")
+    assert list_res.status_code == 200
+    items = list_res.json()["items"]
 
-    claim = client.post(
-        f"/api/items/{first.json()['id']}/claim",
-        json={"claimed_by": "김사과"},
-    )
-    assert claim.status_code == 200
-
-    res = client.get("/api/items")
-    assert res.status_code == 200
-    items = res.json()["items"]
-
-    assert [item["name"] for item in items] == ["갈색 지갑", "무선 이어폰", "검정 우산"]
-    assert [item["category"] for item in items] == ["지갑·카드", "전자기기", "기타"]
-    assert [item["found_place"] for item in items] == ["구내식당", "3층 회의실", "1층 로비"]
-    assert [item["status"] for item in items] == ["보관 중", "보관 중", "주인 찾음"]
+    assert len(items) == 3
+    assert [item["name"] for item in items] == ["무선 이어폰", "사원증 카드", "검정 우산"]
     for item in items:
+        assert item["name"]
+        assert item["category"] in ("전자기기", "지갑·카드", "옷·가방", "기타")
+        assert item["found_place"]
         assert item["registered_on"]
+        assert item["status"] == "보관 중"

@@ -1,0 +1,286 @@
+{
+  "project_id": "P19",
+  "supported_platforms": [
+    "PC 웹 브라우저"
+  ],
+  "screens": [
+    {
+      "screen_id": "SCR-001",
+      "name": "분실물 목록",
+      "related_features": [
+        "FEAT-001",
+        "FEAT-003",
+        "FEAT-004"
+      ],
+      "elements": [
+        {
+          "type": "heading",
+          "label": "분실물 목록",
+          "state": null,
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "text",
+          "label": "보관 중인 물건 수",
+          "state": null,
+          "action": null,
+          "condition": "보관 상태가 '보관 중'인 물건의 개수를 표시한다."
+        },
+        {
+          "type": "button",
+          "label": "물건 등록",
+          "state": null,
+          "action": "분실물 등록 화면(SCR-002)으로 이동한다.",
+          "condition": null
+        },
+        {
+          "type": "text_input",
+          "label": "검색어 (물건 이름)",
+          "state": null,
+          "action": "검색어를 입력하면 물건 이름에 그 글자가 들어 있는 물건만 목록에 나타난다. 영문 대소문자는 구분하지 않는다.",
+          "condition": null
+        },
+        {
+          "type": "select",
+          "label": "분류 (전체, 전자기기, 지갑·카드, 옷·가방, 기타)",
+          "state": null,
+          "action": "분류를 고르면 그 분류의 물건만 나타나고, '전체'를 고르면 모든 물건이 다시 나타난다.",
+          "condition": "기본 선택값은 '전체'이다. 검색어와 함께 적용할 수 있다."
+        },
+        {
+          "type": "list",
+          "label": "분실물 목록 (최근 등록 순)",
+          "state": "default",
+          "action": null,
+          "condition": "조건에 맞는 물건이 1개 이상 있을 때 표시한다."
+        },
+        {
+          "type": "list_item_field",
+          "label": "물건 이름",
+          "state": "default",
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "list_item_field",
+          "label": "분류",
+          "state": "default",
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "list_item_field",
+          "label": "발견 장소",
+          "state": "default",
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "list_item_field",
+          "label": "설명",
+          "state": "default",
+          "action": null,
+          "condition": "설명이 입력된 물건에만 표시한다."
+        },
+        {
+          "type": "list_item_field",
+          "label": "등록일",
+          "state": "default",
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "list_item_field",
+          "label": "보관 기한 (등록일에서 30일 뒤)",
+          "state": "default",
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "badge",
+          "label": "보관 상태 (보관 중 / 주인 찾음)",
+          "state": "default",
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "list_item_field",
+          "label": "받아 간 사람 이름",
+          "state": "default",
+          "action": null,
+          "condition": "보관 상태가 '주인 찾음'인 물건에만 표시한다."
+        },
+        {
+          "type": "list_item_field",
+          "label": "처리일",
+          "state": "default",
+          "action": null,
+          "condition": "보관 상태가 '주인 찾음'인 물건에만 표시한다."
+        },
+        {
+          "type": "text_input",
+          "label": "받아 가는 사람 이름 (20자 이하)",
+          "state": "default",
+          "action": null,
+          "condition": "보관 상태가 '보관 중'인 물건에만 표시한다."
+        },
+        {
+          "type": "button",
+          "label": "주인 찾음",
+          "state": "default",
+          "action": "입력한 받아 가는 사람 이름으로 주인 찾음 처리를 요청한다.",
+          "condition": "보관 상태가 '보관 중'인 물건에만 표시한다. '주인 찾음'인 물건에는 표시하지 않는다."
+        },
+        {
+          "type": "button",
+          "label": "되돌리기",
+          "state": "default",
+          "action": "주인 찾음 처리를 취소하고 '보관 중' 상태로 되돌리기를 요청한다.",
+          "condition": "보관 상태가 '주인 찾음'인 물건에만 표시한다. '보관 중'인 물건에는 표시하지 않는다."
+        },
+        {
+          "type": "message",
+          "label": "조건에 맞는 물건이 없습니다",
+          "state": "empty_result",
+          "action": null,
+          "condition": "검색이나 분류 선택 결과가 없을 때 표시한다."
+        },
+        {
+          "type": "error_message",
+          "label": "받아 가는 사람 이름을 입력해 주세요",
+          "state": "name_required_error",
+          "action": null,
+          "condition": "받아 가는 사람 이름을 입력하지 않고 주인 찾음 버튼을 눌렀을 때 해당 물건에 표시한다. 처리 기록은 저장하지 않는다. 이름을 입력하고 다시 주인 찾음 버튼을 누를 수 있다."
+        },
+        {
+          "type": "error_message",
+          "label": "이미 주인이 찾아간 물건입니다",
+          "state": "already_found_error",
+          "action": null,
+          "condition": "이미 '주인 찾음'인 물건을 다시 처리하려고 했을 때 표시한다. 처리 기록은 저장하지 않고 목록을 새로 불러와 지금 상태를 보여 준다."
+        },
+        {
+          "type": "error_message",
+          "label": "보관 중인 물건은 되돌릴 수 없습니다",
+          "state": "revert_not_allowed_error",
+          "action": null,
+          "condition": "'보관 중'인 물건을 되돌리려고 했을 때 표시한다. 상태는 바뀌지 않고 목록을 새로 불러와 지금 상태를 보여 준다."
+        },
+        {
+          "type": "error_message",
+          "label": "저장하지 못했습니다. 다시 시도해 주세요",
+          "state": "save_failed",
+          "action": null,
+          "condition": "주인 찾음 처리나 되돌리기 저장에 실패했을 때 표시한다. 상태는 바뀌지 않는다."
+        }
+      ],
+      "states": [
+        "default",
+        "empty_result",
+        "name_required_error",
+        "already_found_error",
+        "revert_not_allowed_error",
+        "save_failed"
+      ],
+      "next_screens": [
+        "SCR-002"
+      ],
+      "design_ref": {
+        "figma_url": "https://www.figma.com/design/IrKYmvaZJSxpav25G2gUoo?node-id=1-2",
+        "node_id": "1:2"
+      }
+    },
+    {
+      "screen_id": "SCR-002",
+      "name": "분실물 등록",
+      "related_features": [
+        "FEAT-002"
+      ],
+      "elements": [
+        {
+          "type": "heading",
+          "label": "분실물 등록",
+          "state": null,
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "text_input",
+          "label": "물건 이름 (필수, 50자 이하)",
+          "state": "default",
+          "action": null,
+          "condition": "앞뒤 공백을 뺀 뒤 한 글자 이상이어야 한다."
+        },
+        {
+          "type": "error_message",
+          "label": "물건 이름을 입력해 주세요",
+          "state": "validation_error",
+          "action": null,
+          "condition": "물건 이름이 비어 있을 때 물건 이름 입력칸 아래에 표시한다."
+        },
+        {
+          "type": "select",
+          "label": "분류 (필수: 전자기기, 지갑·카드, 옷·가방, 기타)",
+          "state": "default",
+          "action": null,
+          "condition": "기본 선택값은 '기타'이다."
+        },
+        {
+          "type": "text_input",
+          "label": "발견 장소 (필수, 50자 이하)",
+          "state": "default",
+          "action": null,
+          "condition": "앞뒤 공백을 뺀 뒤 한 글자 이상이어야 한다."
+        },
+        {
+          "type": "error_message",
+          "label": "발견 장소를 입력해 주세요",
+          "state": "validation_error",
+          "action": null,
+          "condition": "발견 장소가 비어 있을 때 발견 장소 입력칸 아래에 표시한다."
+        },
+        {
+          "type": "textarea",
+          "label": "설명 (선택, 200자 이하)",
+          "state": "default",
+          "action": null,
+          "condition": null
+        },
+        {
+          "type": "button",
+          "label": "등록",
+          "state": "default",
+          "action": "입력한 내용으로 물건을 '보관 중' 상태로 등록하고 분실물 목록 화면(SCR-001)으로 이동한다.",
+          "condition": "물건 이름이나 발견 장소가 비어 있으면 등록되지 않고, 이미 입력한 내용은 유지한다."
+        },
+        {
+          "type": "button",
+          "label": "취소",
+          "state": "default",
+          "action": "등록하지 않고 분실물 목록 화면(SCR-001)으로 이동한다.",
+          "condition": null
+        },
+        {
+          "type": "error_message",
+          "label": "저장하지 못했습니다. 다시 시도해 주세요",
+          "state": "save_failed",
+          "action": null,
+          "condition": "등록 저장에 실패했을 때 표시한다. 물건은 등록되지 않고 입력한 내용은 유지한다."
+        }
+      ],
+      "states": [
+        "default",
+        "validation_error",
+        "save_failed"
+      ],
+      "next_screens": [
+        "SCR-001"
+      ],
+      "design_ref": {
+        "figma_url": "https://www.figma.com/design/IrKYmvaZJSxpav25G2gUoo?node-id=1-3",
+        "node_id": "1:3"
+      }
+    }
+  ]
+}

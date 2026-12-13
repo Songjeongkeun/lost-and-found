@@ -1,0 +1,18 @@
+{
+  "screens": [
+    {
+      "id": "SCR-001",
+      "name": "분실물 목록",
+      "figma_url": "https://www.figma.com/design/IrKYmvaZJSxpav25G2gUoo?node-id=1-2"
+    },
+    {
+      "id": "SCR-002",
+      "name": "분실물 등록",
+      "figma_url": "https://www.figma.com/design/IrKYmvaZJSxpav25G2gUoo?node-id=1-3"
+    }
+  ],
+  "check": {
+    "passed": true,
+    "missing": []
+  }
+}

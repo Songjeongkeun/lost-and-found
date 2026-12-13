@@ -1,22 +1,31 @@
-def test_AC_004_03_reject_revert_for_stored_item(client):
-    create_resp = client.post(
-        "/api/items",
-        json={"name": "우산", "category": "기타", "found_place": "로비"},
+from pathlib import Path
+
+
+def test_AC_004_03_hide_revert_button_for_stored_item():
+    list_screen_path = (
+        Path(__file__).resolve().parent.parent
+        / "frontend"
+        / "src"
+        / "screens"
+        / "LostItemListScreen.jsx"
     )
-    assert create_resp.status_code == 201
-    item = create_resp.json()
-    assert item["status"] == "보관 중"
+    source = list_screen_path.read_text(encoding="utf-8")
 
-    revert_resp = client.post(f"/api/items/{item['id']}/revert")
-    assert revert_resp.status_code == 409
-    assert revert_resp.json()["detail"] == "보관 중인 물건은 되돌릴 수 없습니다"
+    assert "const STORED = '보관 중';" in source
+    assert "const FOUND = '주인 찾음';" in source
+    assert "item.status === STORED && (" in source
+    assert "item.status === FOUND && (" in source
 
-    list_resp = client.get("/api/items")
-    assert list_resp.status_code == 200
-    body = list_resp.json()
-    assert body["stored_count"] == 1
-    saved = body["items"][0]
-    assert saved["id"] == item["id"]
-    assert saved["status"] == "보관 중"
-    assert saved["claimed_by"] is None
-    assert saved["claimed_on"] is None
+    before_found, after_found = source.split("item.status === FOUND && (", 1)
+    stored_block = before_found.split("item.status === STORED && (", 1)[1]
+    found_block, after_found_block = after_found.split(")}", 1)
+
+    assert "주인 찾음" in stored_block
+    assert "되돌리기" not in stored_block
+    assert "handleRevert" not in stored_block
+
+    assert "<button" in found_block
+    assert "되돌리기" in found_block
+
+    assert "되돌리기" not in before_found
+    assert "되돌리기" not in after_found_block

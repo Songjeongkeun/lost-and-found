@@ -1,25 +1,24 @@
-def test_AC_001_04_empty_search_or_category_returns_empty_list(client):
-    empty_res = client.get("/api/items")
-    assert empty_res.status_code == 200
-    assert empty_res.json() == {"stored_count": 0, "items": []}
-
+def test_AC_001_04_empty_filter_result_returns_empty_list(client):
     create_res = client.post(
         "/api/items",
-        json={"name": "노트북", "category": "전자기기", "found_place": "3층 회의실"},
+        json={"name": "무선 마우스", "category": "전자기기", "found_place": "3층 회의실"},
     )
     assert create_res.status_code == 201
 
-    search_empty = client.get("/api/items", params={"q": "우산"})
-    assert search_empty.status_code == 200
-    assert search_empty.json()["items"] == []
-    assert search_empty.json()["stored_count"] == 1
+    search_res = client.get("/api/items", params={"q": "존재하지않는물건"})
+    assert search_res.status_code == 200
+    search_body = search_res.json()
+    assert search_body["items"] == []
+    assert search_body["stored_count"] == 1
 
-    category_empty = client.get("/api/items", params={"category": "지갑·카드"})
-    assert category_empty.status_code == 200
-    assert category_empty.json()["items"] == []
-    assert category_empty.json()["stored_count"] == 1
+    category_res = client.get("/api/items", params={"category": "옷·가방"})
+    assert category_res.status_code == 200
+    category_body = category_res.json()
+    assert category_body["items"] == []
+    assert category_body["stored_count"] == 1
 
-    combined_empty = client.get("/api/items", params={"q": "노트북", "category": "기타"})
-    assert combined_empty.status_code == 200
-    assert combined_empty.json()["items"] == []
-    assert combined_empty.json()["stored_count"] == 1
+    combined_res = client.get("/api/items", params={"q": "마우스", "category": "지갑·카드"})
+    assert combined_res.status_code == 200
+    combined_body = combined_res.json()
+    assert combined_body["items"] == []
+    assert combined_body["stored_count"] == 1

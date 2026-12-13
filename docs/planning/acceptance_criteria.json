@@ -1,0 +1,139 @@
+{
+  "criteria": [
+    {
+      "id": "AC-001-01",
+      "feature_id": "FEAT-001",
+      "kind": "정상",
+      "condition": "목록에 등록된 모든 물건이 물건 이름, 분류, 발견 장소, 등록일, 보관 상태와 함께 가장 최근에 등록한 물건부터 나타난다.",
+      "source": "release_scope.features[0].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-001-02",
+      "feature_id": "FEAT-001",
+      "kind": "정상",
+      "condition": "검색어를 입력하면 물건 이름에 그 글자가 들어 있는 물건만 나타난다.",
+      "source": "release_scope.features[0].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-001-03",
+      "feature_id": "FEAT-001",
+      "kind": "정상",
+      "condition": "분류를 고르면 그 분류의 물건만 나타나고, '전체'를 고르면 모든 물건이 다시 나타난다.",
+      "source": "release_scope.features[0].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-001-04",
+      "feature_id": "FEAT-001",
+      "kind": "정상",
+      "condition": "검색이나 분류 선택 결과가 없으면 \"조건에 맞는 물건이 없습니다\"라고 나타난다.",
+      "source": "release_scope.features[0].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-002-01",
+      "feature_id": "FEAT-002",
+      "kind": "정상",
+      "condition": "물건 이름, 분류, 발견 장소를 입력해 등록하면 목록 맨 위에 '보관 중' 상태로 나타난다.",
+      "source": "release_scope.features[1].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-002-02",
+      "feature_id": "FEAT-002",
+      "kind": "정상",
+      "condition": "등록한 물건의 보관 기한은 등록일에서 30일 뒤로 나타난다.",
+      "source": "release_scope.features[1].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-002-03",
+      "feature_id": "FEAT-002",
+      "kind": "정상",
+      "condition": "물건 이름이나 발견 장소가 비어 있으면 등록되지 않는다.",
+      "source": "release_scope.features[1].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-002-04",
+      "feature_id": "FEAT-002",
+      "kind": "정상",
+      "condition": "등록한 물건은 화면을 새로고침해도 목록에 남아 있다.",
+      "source": "release_scope.features[1].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-003-01",
+      "feature_id": "FEAT-003",
+      "kind": "정상",
+      "condition": "보관 중인 물건에 받아 가는 사람 이름을 입력해 처리하면 상태가 '주인 찾음'으로 바뀌고 받아 간 사람 이름과 처리일이 나타난다.",
+      "source": "release_scope.features[2].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-003-02",
+      "feature_id": "FEAT-003",
+      "kind": "정상",
+      "condition": "받아 가는 사람 이름이 비어 있으면 처리되지 않는다.",
+      "source": "release_scope.features[2].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-003-03",
+      "feature_id": "FEAT-003",
+      "kind": "정상",
+      "condition": "이미 '주인 찾음'인 물건에는 주인 찾음 버튼이 나타나지 않고, 처리 요청을 보내도 처리되지 않는다.",
+      "source": "release_scope.features[2].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-003-04",
+      "feature_id": "FEAT-003",
+      "kind": "정상",
+      "condition": "주인 찾음 처리한 물건은 화면을 새로고침해도 '주인 찾음' 상태와 받아 간 사람 이름이 그대로 나타난다.",
+      "source": "release_scope.features[2].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-004-01",
+      "feature_id": "FEAT-004",
+      "kind": "정상",
+      "condition": "'주인 찾음'인 물건을 되돌리면 상태가 '보관 중'으로 바뀌고, 받아 간 사람 이름과 처리일이 목록에서 사라진다.",
+      "source": "release_scope.features[3].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-004-02",
+      "feature_id": "FEAT-004",
+      "kind": "정상",
+      "condition": "되돌린 물건은 다시 주인 찾음 처리를 할 수 있다.",
+      "source": "release_scope.features[3].done_criteria",
+      "origin": "명시",
+      "required": true
+    },
+    {
+      "id": "AC-004-03",
+      "feature_id": "FEAT-004",
+      "kind": "정상",
+      "condition": "'보관 중'인 물건에는 되돌리기 버튼이 나타나지 않는다.",
+      "source": "release_scope.features[3].done_criteria",
+      "origin": "명시",
+      "required": true
+    }
+  ]
+}

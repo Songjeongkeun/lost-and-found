@@ -1,0 +1,43 @@
+* { box-sizing: border-box; }
+html, body { max-width: 100%; overflow-x: hidden; }
+body {
+  margin: 0;
+  font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  background: #f5f6f8;
+  color: #1f2430;
+  overflow-wrap: anywhere;
+}
+.app { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
+.screen-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+h1 { font-size: 24px; margin: 0 0 12px; }
+button {
+  padding: 8px 14px; border: 1px solid #b8bfcc; background: #fff;
+  border-radius: 6px; cursor: pointer; font-size: 14px;
+}
+button.primary { background: #2f5bea; border-color: #2f5bea; color: #fff; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+input, select, textarea {
+  padding: 8px 10px; border: 1px solid #b8bfcc; border-radius: 6px;
+  font-size: 14px; font-family: inherit; max-width: 100%; min-width: 0;
+}
+.stored-count { margin: 4px 0 16px; }
+.filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
+.filters label, .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0; }
+.filters label:first-child { flex: 1; min-width: 160px; }
+.field { margin-top: 14px; }
+.empty { padding: 32px; text-align: center; color: #5b6475; background: #fff; border-radius: 8px; }
+.error { color: #c62828; font-size: 13px; margin: 4px 0 0; overflow-wrap: anywhere; }
+.item-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.item { background: #fff; border: 1px solid #dde1e8; border-radius: 8px; padding: 16px; min-width: 0; max-width: 100%; }
+.item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.item-name { font-weight: 700; font-size: 17px; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.badge { padding: 2px 10px; border-radius: 12px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
+.badge.stored { background: #e3ecff; color: #1d3fa8; }
+.badge.found { background: #e0f4e5; color: #1b6b32; }
+.item-fields { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 4px 12px; margin: 12px 0; font-size: 14px; }
+.item-fields dt { color: #5b6475; }
+.item-fields dd { margin: 0; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+.item-actions { display: flex; gap: 8px; }
+.item-actions input { flex: 1; min-width: 0; }
+.form-actions { display: flex; gap: 8px; margin-top: 20px; }
+textarea, .field input, .field select { width: 100%; }

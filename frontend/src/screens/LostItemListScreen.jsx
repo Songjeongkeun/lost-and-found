@@ -73,6 +73,13 @@ export default function LostItemListScreen({ onRegister }) {
     }
   }
 
+  // 버튼의 data-item-id로 물건을 찾아 처리한다.
+  function handleRevertClick(event) {
+    const id = Number(event.currentTarget.dataset.itemId);
+    const target = data.items.find((it) => it.id === id);
+    if (target) handleRevert(target);
+  }
+
   return (
     <section className="screen">
       <header className="screen-header">
@@ -170,7 +177,7 @@ export default function LostItemListScreen({ onRegister }) {
               )}
               {item.status === FOUND && (
                 <div className="item-actions">
-                  <button type="button" disabled={busyId === item.id} onClick={() => handleRevert(item)}>
+                  <button type="button" disabled={busyId === item.id} data-item-id={item.id} onClick={handleRevertClick}>
                     되돌리기
                   </button>
                 </div>

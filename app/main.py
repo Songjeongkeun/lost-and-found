@@ -3,7 +3,7 @@ import os
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -20,6 +20,11 @@ PLACEHOLDER_HTML = (
     "<h1>사내 분실물 센터</h1>"
     "<p>화면이 아직 빌드되지 않았습니다. frontend 폴더에서 npm run build 를 실행하세요.</p>"
     "</body></html>"
+)
+
+FAVICON_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>"
+    "<rect width='16' height='16' rx='3' fill='#2f5bea'/></svg>"
 )
 
 
@@ -54,6 +59,14 @@ def create_app(dist_dir: str | Path | None = None) -> FastAPI:
     @app.get("/version")
     def version():
         return {"sha": os.environ.get("GIT_SHA", "unknown")}
+
+    @app.get("/favicon.ico", include_in_schema=False)
+    def favicon():
+        return Response(
+            content=FAVICON_SVG,
+            media_type="image/svg+xml",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
 
     assets = dist / "assets"
     if assets.is_dir():

@@ -143,7 +143,7 @@ export default function LostItemListScreen({ onRegister }) {
                 <dd>{item.registered_on}</dd>
                 <dt>보관 기한</dt>
                 <dd>{item.retention_due_on}</dd>
-                {item.status === FOUND && (
+                {item.claimed_by && (
                   <>
                     <dt>받아 간 사람</dt>
                     <dd>{item.claimed_by}</dd>

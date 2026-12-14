@@ -20,11 +20,16 @@
 ## 폴더 구조
 
 ```
-app/                FastAPI 서버 (main.py, db.py, repository.py, schemas.py, routers/items.py)
-frontend/           React 화면 (src/screens: 목록, 등록)
-tests/              pytest 테스트
-Dockerfile          화면 빌드 + 서버를 한 이미지로 빌드
-requirements.txt    Python 패키지
+app/                          FastAPI 서버 (main.py, db.py, repository.py, schemas.py, routers/items.py)
+frontend/                     React 화면
+  src/main.jsx                진입점, 목록/등록 화면 전환
+  src/LostItemListScreen.jsx  분실물 목록 (SCR-001)
+  src/LostItemRegisterScreen.jsx 분실물 등록 (SCR-002)
+  src/api.js, src/styles.css  API 호출, 공통 스타일
+  src/*.test.jsx              화면 테스트 (vitest)
+tests/                        pytest 테스트
+Dockerfile                    화면 빌드 + 서버를 한 이미지로 빌드
+requirements.txt              Python 패키지
 ```
 
 ## 설치·실행
@@ -50,9 +55,19 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 ## 테스트
 
+서버(pytest):
+
 ```bash
 pip install -r requirements.txt
 python -m pytest
+```
+
+화면(vitest):
+
+```bash
+cd frontend
+npm install
+npm test
 ```
 
 ## 환경변수

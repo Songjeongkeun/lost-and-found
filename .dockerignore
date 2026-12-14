@@ -1,8 +1,10 @@
 .git
-node_modules
-frontend/node_modules
+**/node_modules
 frontend/dist
-__pycache__
-*.pyc
+**/__pycache__
+**/*.pyc
 .pytest_cache
 *.db
+tests
+docs
+.env

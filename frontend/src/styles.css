@@ -1,43 +1,106 @@
+/* 디자인 텍스트(SCR-001, SCR-002)의 색·폰트·반경·그림자를 flex/grid로 옮긴 스타일.
+   절대 좌표와 외부 에셋 URL은 쓰지 않는다. */
 * { box-sizing: border-box; }
 html, body { max-width: 100%; overflow-x: hidden; }
 body {
   margin: 0;
-  font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
-  background: #f5f6f8;
-  color: #1f2430;
+  font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  line-height: 1.6;
+  background: #f4f7f7;
+  color: #142324;
+  word-break: break-word;
   overflow-wrap: anywhere;
 }
-.app { max-width: 860px; margin: 0 auto; padding: 32px 20px; }
-.screen-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-h1 { font-size: 24px; margin: 0 0 12px; }
-button {
-  padding: 8px 14px; border: 1px solid #b8bfcc; background: #fff;
-  border-radius: 6px; cursor: pointer; font-size: 14px;
-}
-button.primary { background: #2f5bea; border-color: #2f5bea; color: #fff; }
+.app { max-width: 1040px; margin: 0 auto; padding: 40px 20px; }
+.screen { width: 100%; max-width: 960px; margin: 0 auto; }
+
+button { font-family: inherit; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
-input, select, textarea {
-  padding: 8px 10px; border: 1px solid #b8bfcc; border-radius: 6px;
-  font-size: 14px; font-family: inherit; max-width: 100%; min-width: 0;
+input, select, textarea { font-family: inherit; max-width: 100%; min-width: 0; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; padding: 0 20px; border-radius: 6px; border: 1px solid #0e6b6b;
+  background: #fff; color: #0e6b6b; font-size: 14px; font-weight: 700; cursor: pointer;
 }
-.stored-count { margin: 4px 0 16px; }
-.filters { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; }
-.filters label, .field { display: flex; flex-direction: column; gap: 4px; font-size: 14px; min-width: 0; }
-.filters label:first-child { flex: 1; min-width: 160px; }
-.field { margin-top: 14px; }
-.empty { padding: 32px; text-align: center; color: #5b6475; background: #fff; border-radius: 8px; }
-.error { color: #c62828; font-size: 13px; margin: 4px 0 0; overflow-wrap: anywhere; }
-.item-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.item { background: #fff; border: 1px solid #dde1e8; border-radius: 8px; padding: 16px; min-width: 0; max-width: 100%; }
-.item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.item-name { font-weight: 700; font-size: 17px; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
-.badge { padding: 2px 10px; border-radius: 12px; font-size: 12px; flex-shrink: 0; white-space: nowrap; }
-.badge.stored { background: #e3ecff; color: #1d3fa8; }
-.badge.found { background: #e0f4e5; color: #1b6b32; }
-.item-fields { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 4px 12px; margin: 12px 0; font-size: 14px; }
-.item-fields dt { color: #5b6475; }
-.item-fields dd { margin: 0; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
-.item-actions { display: flex; gap: 8px; }
-.item-actions input { flex: 1; min-width: 0; }
-.form-actions { display: flex; gap: 8px; margin-top: 20px; }
-textarea, .field input, .field select { width: 100%; }
+.btn.primary { background: #0e6b6b; color: #fff; }
+.btn.small { height: 36px; padding: 0 16px; border-color: #d5dfdf; color: #5f6f70; }
+
+.error { color: #b42318; font-size: 12px; margin: 4px 0 0; }
+
+/* SCR-001 */
+.list-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+.list-header h1 { margin: 0; font-size: 26px; font-weight: 700; color: #142324; }
+.stored-count { margin: 0; font-size: 12px; color: #5f6f70; }
+.stored-count strong { color: #8a4b00; margin-left: 4px; }
+
+.search-box {
+  display: flex; align-items: center; gap: 10px; margin-top: 16px; height: 44px; padding: 0 13px;
+  background: #fff; border: 1px solid #d5dfdf; border-radius: 6px;
+}
+.search-box svg { flex-shrink: 0; }
+.search-box input { flex: 1; border: 0; outline: 0; font-size: 14px; color: #142324; background: transparent; }
+.search-box input::placeholder { color: #5f6f70; }
+
+.filter-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  height: 34px; padding: 0 14px; border-radius: 17px; border: 1px solid #d5dfdf;
+  background: #fff; color: #5f6f70; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.chip.selected { background: #0e6b6b; border-color: #0e6b6b; color: #fff; }
+.sort-label { font-size: 12px; color: #5f6f70; }
+
+.empty { margin: 20px 0 0; padding: 32px; text-align: center; color: #5f6f70; background: #fff; border-radius: 12px; }
+.item-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.card {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 20px;
+  padding: 14px 20px 16px; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px 0 #1423241f;
+}
+.card.card-found { background: #e9efef; box-shadow: none; }
+.card-main { min-width: 0; }
+.card-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.card-name { font-size: 17px; font-weight: 700; color: #142324; margin-right: 4px; }
+.badge { display: inline-block; height: 24px; padding: 0 8px; border-radius: 12px; font-size: 12px; font-weight: 700; line-height: 24px; white-space: nowrap; }
+.badge-category { background: #dff0ef; color: #0a5151; }
+.badge-stored { background: #fdebcf; color: #8a4b00; }
+.badge-found { background: #ddf2e5; color: #1d6b3f; }
+.card-meta { margin: 2px 0 0; font-size: 12px; color: #5f6f70; white-space: pre-wrap; }
+.card-desc { margin: 2px 0 0; font-size: 14px; color: #142324; }
+
+.card-side { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.claim-input {
+  width: 160px; height: 44px; padding: 0 13px; border: 1px solid #d5dfdf; border-radius: 6px;
+  background: #fff; font-size: 14px; color: #142324;
+}
+.claim-input::placeholder { color: #5f6f70; }
+.claim-btn { width: 136px; }
+.claim-info { margin: 0; font-size: 12px; color: #1d6b3f; white-space: pre-wrap; }
+.card-error { grid-column: 1 / -1; margin: 0; }
+
+@media (max-width: 720px) {
+  .card { grid-template-columns: minmax(0, 1fr); }
+  .card-side { justify-content: flex-start; }
+}
+
+/* SCR-002 */
+.register-form {
+  width: 100%; max-width: 536px; margin: 0 auto; padding: 28px;
+  background: #fff; border-radius: 12px; box-shadow: 0 1px 3px 0 #1423241f;
+}
+.register-form h1 { margin: 0 0 20px; font-size: 17px; font-weight: 700; color: #142324; }
+.field { margin-bottom: 16px; }
+.field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.field-head label { font-size: 12px; font-weight: 700; color: #5f6f70; }
+.field-head .req { margin-left: 4px; font-size: 12px; font-weight: 700; color: #b42318; }
+.field-head .opt { margin-left: 4px; font-size: 12px; font-weight: 700; color: #5f6f70; }
+.field-head .count { font-size: 12px; color: #5f6f70; }
+.field input, .field select, .field textarea {
+  display: block; width: 100%; margin-top: 4px; padding: 0 13px; height: 44px;
+  background: #fff; border: 1px solid #d5dfdf; border-radius: 6px; font-size: 14px; color: #142324;
+}
+.field textarea { height: 96px; padding: 8px 13px; resize: vertical; }
+.field input::placeholder, .field textarea::placeholder { color: #5f6f70; }
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 28px; }
+.form-actions .btn { min-width: 72px; padding: 0 12px; }

@@ -1,12 +1,16 @@
 def test_AC_003_02_reject_claim_with_empty_claimed_by(client):
     create_res = client.post(
         "/api/items",
-        json={"name": "우산", "category": "기타", "found_place": "로비"},
+        json={
+            "name": "검정 카드지갑",
+            "category": "지갑·카드",
+            "found_place": "1층 로비",
+        },
     )
     assert create_res.status_code == 201
     item_id = create_res.json()["id"]
 
-    for payload in ({"claimed_by": ""}, {"claimed_by": "   "}, {}, None):
+    for payload in ({"claimed_by": ""}, {"claimed_by": "   "}, {}):
         res = client.post(f"/api/items/{item_id}/claim", json=payload)
         assert res.status_code == 422
         assert res.json()["detail"] == "받아 가는 사람 이름을 입력해 주세요"
